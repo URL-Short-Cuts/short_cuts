@@ -5,13 +5,15 @@ import { isValidUrl } from "../../../validators/urls";
 import type { APIRequest } from "../../../types/api/request.d";
 import type { HttpMethodType } from "../../../types/general/http";
 import type { NextApiResponse } from "next";
-import type { NodeRouter } from "next-connect/dist/types/node";
+import type { createRouter } from "next-connect";
 
 export default abstract class UrlEndpointFactoryBase extends EndpointFactoryBase {
   route!: string;
   methods!: HttpMethodType[];
 
-  attachPostHandler(baseHandler: NodeRouter<APIRequest, NextApiResponse>) {
+  attachPostHandler(
+    baseHandler: ReturnType<typeof createRouter<APIRequest, NextApiResponse>>,
+  ) {
     baseHandler.post(
       this.route,
       body("url").isString(),
@@ -25,15 +27,17 @@ export default abstract class UrlEndpointFactoryBase extends EndpointFactoryBase
           res.status(201).json(integrationResponse);
         }
         next();
-      }
+      },
     );
   }
 
-  attachGetHandler(baseHandler: NodeRouter<APIRequest, NextApiResponse>) {
+  attachGetHandler(
+    baseHandler: ReturnType<typeof createRouter<APIRequest, NextApiResponse>>,
+  ) {
     baseHandler.get(this.route, async (req, res, next) => {
       try {
         const integrationResponse = await this.getIntegration(
-          String(req.query.id)
+          String(req.query.id),
         );
         res.status(200).json(integrationResponse);
       } catch {

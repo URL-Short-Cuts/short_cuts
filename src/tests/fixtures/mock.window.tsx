@@ -15,5 +15,8 @@ export default function mockWindow() {
 }
 
 export function restoreWindow() {
-  window.location = originalWindowLocation;
+  Object.defineProperty(window, "location", {
+    value: originalWindowLocation,
+    writable: true,
+  });
 }

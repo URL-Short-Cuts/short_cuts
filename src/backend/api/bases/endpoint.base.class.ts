@@ -6,7 +6,6 @@ import type { APIRequest } from "../../../types/api/request.d";
 import type { HttpMethodType } from "../../../types/general/http";
 import type IntegrationError from "../../integrations/integration.error.class";
 import type { NextApiRequest, NextApiResponse } from "next";
-import type { NodeRouter } from "next-connect/dist/types/node";
 
 export default abstract class UrlEndpointFactoryBase {
   route!: string;
@@ -23,11 +22,11 @@ export default abstract class UrlEndpointFactoryBase {
   }
 
   abstract attachGetHandler(
-    baseHandler: NodeRouter<APIRequest, NextApiResponse>
+    baseHandler: ReturnType<typeof createRouter<APIRequest, NextApiResponse>>,
   ): void;
 
   abstract attachPostHandler(
-    baseHandler: NodeRouter<APIRequest, NextApiResponse>
+    baseHandler: ReturnType<typeof createRouter<APIRequest, NextApiResponse>>,
   ): void;
 
   create() {
@@ -40,7 +39,7 @@ export default abstract class UrlEndpointFactoryBase {
       onError: this.onError as (
         err: unknown,
         req: APIRequest,
-        res: NextApiResponse
+        res: NextApiResponse,
       ) => void,
       onNoMatch: this.onNoMatch,
     });

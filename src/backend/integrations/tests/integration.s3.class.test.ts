@@ -195,7 +195,7 @@ describe("S3Integration", () => {
   });
 
   describe("streamToString", () => {
-    let returnValue: Record<string, string>;
+    let returnValue: Promise<string>;
 
     describe("when a stream error occurs", () => {
       let mockStream: PassThrough;
@@ -206,13 +206,13 @@ describe("S3Integration", () => {
         (integration.client.send as jest.Mock).mockReturnValue({
           Body: mockStream,
         });
-        integration.streamToString(mockStream);
+        returnValue = integration.streamToString(mockStream);
       });
 
-      it("should not throw an IntegrationError", () => {
+      it("should not throw an IntegrationError", async () => {
         try {
           mockStream.emit("error", "SimulatedReadError");
-          expect(returnValue).toStrictEqual({ url: mockUrl });
+          expect(await returnValue).toStrictEqual({ url: mockUrl });
         } catch (err) {
           expect(err).toBeInstanceOf(IntegrationError);
         }
